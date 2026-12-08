@@ -14,7 +14,7 @@ from PyQt5 import QtWidgets
 
 # The start screen imports PyQt5 only: it is shown before the slow import of
 # Pyrefra (obspy, matplotlib, pyGIMLi)
-from pyrefra.splash import show_splash, close_splash
+from pyrefra.splash import show_splash, close_splash, set_windows_app_id
 
 if __name__ == "__main__":
     dir0 = os.getcwd()
@@ -61,6 +61,8 @@ if __name__ == "__main__":
         __package__ = "Pyrefra"
 
     try:
+# Own application id: the Windows task bar shows the PyRefra icon
+        set_windows_app_id()
         app = QtWidgets.QApplication(sys.argv)
         splash = show_splash(app)
         from pyrefra import Pyrefra

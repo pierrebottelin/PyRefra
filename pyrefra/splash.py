@@ -57,7 +57,13 @@ def load_fonts():
 
 
 def _font(size, bold=False):
-    f = QtGui.QFont(FONT, size)
+    """
+    Font of size points at 96 dpi, given in pixels: the start screen is drawn
+    in logical pixels, so the text must not grow with the Windows display
+    scaling (125%, 150%...), or it overlaps.
+    """
+    f = QtGui.QFont(FONT)
+    f.setPixelSize(int(round(size*96./72.)))
     f.setBold(bold)
     return f
 
@@ -71,6 +77,76 @@ def _logo(name, height, dpr):
                            QtCore.Qt.SmoothTransformation)
     pm.setDevicePixelRatio(dpr)
     return pm
+
+
+APP_SHORT = "SRT"           # seismic refraction tomography
+APP_ID = "geoseisrefra.pyrefra"
+
+
+def icon_pixmap(size=256):
+    """
+    Application icon (window, task bar, start screen): rounded square in the
+    accent colour, travel time picks of a shot in the middle of a spread
+    (a 'V' of coloured dots, as on a travel time plot) and the short name.
+    Same style as the icons of the geoelec applications (ERT, VES).
+    """
+    s = size/256.
+    img = QtGui.QImage(size, size, QtGui.QImage.Format_ARGB32)
+    img.fill(QtCore.Qt.transparent)
+    p = QtGui.QPainter(img)
+    p.setRenderHint(QtGui.QPainter.Antialiasing)
+    p.setPen(QtCore.Qt.NoPen)
+    p.setBrush(QtGui.QColor(ACCENT))
+    p.drawRoundedRect(QtCore.QRectF(8*s, 8*s, 240*s, 240*s), 44*s, 44*s)
+# Picks: time increases upwards from the shot (bottom centre) to both
+# sides, with a break in slope (refraction) on each side
+    colours = ["#3288bd", "#99d594", "#fee08b", "#fc8d59", "#d53e4f"]
+    x0, y0 = 128., 132.
+    for k in range(1, 6):
+        dx = 19.*k
+        dy = 20.*k if k <= 2 else 40.+10.*(k-2)
+        for side in (-1, 1):
+            p.setBrush(QtGui.QColor(colours[k-1]))
+            p.drawEllipse(QtCore.QPointF((x0+side*dx)*s, (y0-dy)*s),
+                          10*s, 10*s)
+# The shot: white star-like triangle at the bottom of the 'V'
+    p.setBrush(QtGui.QColor("white"))
+    p.drawPolygon(QtGui.QPolygonF([QtCore.QPointF((x0-11)*s, (y0+8)*s),
+                                   QtCore.QPointF((x0+11)*s, (y0+8)*s),
+                                   QtCore.QPointF(x0*s, (y0-10)*s)]))
+    font = QtGui.QFont(FONT)
+    font.setPixelSize(int(round(62*s)))
+    font.setBold(True)
+    p.setFont(font)
+    p.setPen(QtGui.QColor("white"))
+    p.drawText(QtCore.QRectF(0, 150*s, size, 90*s), QtCore.Qt.AlignCenter,
+               APP_SHORT)
+    p.end()
+    return QtGui.QPixmap.fromImage(img)
+
+
+def app_icon():
+    """QIcon of the application, in several sizes."""
+    icon = QtGui.QIcon()
+    for size in (16, 24, 32, 48, 64, 128, 256):
+        icon.addPixmap(icon_pixmap(size))
+    return icon
+
+
+def set_windows_app_id():
+    """
+    On Windows, give the process its own application id, so that the task
+    bar shows the PyRefra icon instead of the Python icon. Call before the
+    QApplication is created.
+    """
+    import sys
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    except (AttributeError, OSError):
+        pass
 
 
 def _version():
@@ -96,17 +172,22 @@ def render_splash(dpr=1.0):
     p.setPen(QtGui.QPen(QtGui.QColor(LINE), 1))
     p.drawRect(QtCore.QRectF(0.5, 0.5, W-1, H-1))
 
-# Title block
-    app_logo = _logo("pyrefra_logo.png", 64, dpr)
-    p.drawPixmap(QtCore.QPointF(32, 32), app_logo)
-    tx = 32+app_logo.width()/dpr+24
+# Title block: application icon top left, PyRefra logo top right
+    icon = icon_pixmap(int(round(64*dpr)))
+    icon.setDevicePixelRatio(dpr)
+    p.drawPixmap(QtCore.QPointF(32, 30), icon)
+    app_logo = _logo("pyrefra_logo.png", 56, dpr)
+    if not app_logo.isNull():
+        p.drawPixmap(QtCore.QPointF(W-32-app_logo.width()/dpr, 30), app_logo)
+    tx = 32+64+22
     p.setPen(QtGui.QColor(INK))
     p.setFont(_font(26, True))
     p.drawText(QtCore.QRectF(tx, 26, W-tx-20, 40), left, "PyRefra")
     p.setFont(_font(10))
     p.setPen(QtGui.QColor(MUTED))
-    p.drawText(QtCore.QRectF(tx, 66, W-tx-20, 24), left,
-               "Refraction seismic data treatment and tomography   ·   "
+    p.drawText(QtCore.QRectF(tx, 64, W-tx-20, 20), left,
+               "Refraction seismic data treatment and tomography")
+    p.drawText(QtCore.QRectF(tx, 84, W-tx-20, 20), left,
                f"version {_version()}")
 
 # Authors, affiliations and institution logos, in two columns
@@ -164,6 +245,7 @@ def render_splash(dpr=1.0):
 def show_splash(app):
     """Show the start screen now. Returns a handle for close_splash()."""
     load_fonts()
+    app.setWindowIcon(app_icon())
     screen = app.primaryScreen()
     dpr = screen.devicePixelRatio() if screen is not None else 1.0
     splash = QtWidgets.QSplashScreen(render_splash(dpr),
