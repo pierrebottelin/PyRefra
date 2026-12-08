@@ -16,7 +16,7 @@ from .canvas_manager import fit_seismogram_margins
 #   "colors": traces cycle through the Tableau colours, default line width
 #   "black":  thin black lines (0.5 pt), positive part filled black
 # The default may be changed with the environment variable PYREFRA_TRACE_STYLE
-TRACE_STYLE = os.environ.get("PYREFRA_TRACE_STYLE", "colors").lower()
+TRACE_STYLE = os.environ.get("PYREFRA_TRACE_STYLE", "black").lower()
 BLACK_WIDTH = 0.5
 
 
