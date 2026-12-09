@@ -119,7 +119,7 @@ class Window(CanvasMixin, ZoomMixin, RenderMixin, GatherMixin,
             biggest = max(screens, key=lambda s: s.physicalSize().width()
                           * s.physicalSize().height())
             self.setGeometry(biggest.availableGeometry())
-# Program icon (the "SRT" icon of the start screen), in the title bar of the
+# Program icon (the "SR" icon of the start screen), in the title bar of the
 # window and in the task bar. (PyRefra_Logo.ico was searched in the package
 # folder, where it is not: the window got an empty icon.)
         from ..splash import app_icon
