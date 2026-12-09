@@ -74,6 +74,7 @@ from .data.traces import Traces
 from .utilities.utilities import Utilities
 from .plotting.refraPlot import Window
 from .plotting.render import TRACE_STYLE
+from .levels import level_item
 
 # # The next two lines may have to be modified:
 # #  SYS_PATH is the folder where all python program files are located
@@ -243,6 +244,11 @@ class Main(QtWidgets.QWidget):
         self.window.interpretMenu.addSeparator()
         self.window.interpretMenu.addAction(self.window.Tomography)
         self.window.interpretMenu.addAction(self.window.Checker)
+# Teaching levels (colours as in geoelec): Master 1 items
+        for menu, act in ((self.window.interpretMenu, self.window.Tomography),
+                          (self.window.interpretMenu, self.window.Checker),
+                          (self.window.Utilities, self.window.TauP)):
+            level_item(menu, act, "GGC4", self.window)
 # Actions for menu Filter
         self.window.FrequencyFilter.triggered.connect(self.utilities.filterAll)
         self.window.FiltTrace.triggered.connect(self.utilities.filterTrace)
