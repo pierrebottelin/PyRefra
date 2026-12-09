@@ -79,7 +79,7 @@ def _logo(name, height, dpr):
     return pm
 
 
-APP_SHORT = "SRT"           # seismic refraction tomography
+APP_SHORT = "SR"            # seismic refraction
 APP_ID = "geoseisrefra.pyrefra"
 
 
