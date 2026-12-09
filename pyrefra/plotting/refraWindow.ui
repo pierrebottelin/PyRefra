@@ -113,8 +113,6 @@
     <property name="title">
      <string>Utilities</string>
     </property>
-    <addaction name="PModel"/>
-    <addaction name="SModel"/>
     <addaction name="Tomography"/>
     <addaction name="Checker"/>
     <addaction name="Envelopes"/>

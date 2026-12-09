@@ -178,8 +178,7 @@ class Main(QtWidgets.QWidget):
         self.window.d_Gain.triggered.connect(self.window.dGain)
         self.window.Agc.triggered.connect(self.window.AGC)
 # Actions for menu Utilities
-        self.window.PModel.triggered.connect(self.utilities.pModel)
-        self.window.SModel.triggered.connect(self.utilities.sModel)
+# (P_Model and S-model are replaced by Interpret > Intercept times)
         self.window.Tomography.triggered.connect(self.utilities.inversion)
         self.window.Checker.triggered.connect(self.utilities.checkerboard)
         self.window.Envelopes.triggered.connect(self.utilities.envel)
