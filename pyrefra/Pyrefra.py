@@ -74,7 +74,7 @@ from .data.traces import Traces
 from .utilities.utilities import Utilities
 from .plotting.refraPlot import Window
 from .plotting.render import TRACE_STYLE
-from .levels import level_item
+from .levels import level_item, level_submenu
 
 # # The next two lines may have to be modified:
 # #  SYS_PATH is the folder where all python program files are located
@@ -247,7 +247,11 @@ class Main(QtWidgets.QWidget):
         self.window.interpretMenu.addSeparator()
         self.window.interpretMenu.addAction(self.window.Tomography)
         self.window.interpretMenu.addAction(self.window.Checker)
-# Teaching levels (colours as in geoelec): Master 1 items
+# Teaching levels (colours as in geoelec): Licence 3 and Master 1 items
+        level_item(self.window.interpretMenu, self.window.InterceptTimes,
+                   "GGC3", self.window)
+        level_submenu(self.window.interpretMenu, self.window.timeTermMenu,
+                      "GGC3")
         for menu, act in ((self.window.interpretMenu, self.window.Tomography),
                           (self.window.interpretMenu, self.window.Checker),
                           (self.window.Utilities, self.window.TauP)):
