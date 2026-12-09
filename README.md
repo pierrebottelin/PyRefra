@@ -1,4 +1,12 @@
-# PyRefra
+# SeisManta
+
+<img src="./SeisManta_Logo.png" alt="SeisManta" width="260"/>
+
+SeisManta: treatment, interpretation (intercept times, plus-minus) and tomography of multishot refraction seismic data, for teaching and field work. Working under Linux and Windows OS.
+
+SeisManta is based on **PyRefra** by Hermann Zeyen (Université Paris-Saclay), <https://github.com/HZeyen/PyRefra>, with contributions by Pierre Bottelin (Polytech Grenoble, Grenoble INP - UGA, ISTerre). Start it with the command `seismanta` (after `pip install -e .` in this folder). The Python package keeps its original name `pyrefra`.
+
+## PyRefra
 
 <img src="https://github.com/HZeyen/PyRefra/blob/main/PyRefra_Logo.png" alt="pyrefra" width="200"/>
 Software package for treatment and tomography of multishot refraction seismic data. Working under Linux and Windows OS.

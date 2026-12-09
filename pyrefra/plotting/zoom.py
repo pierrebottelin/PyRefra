@@ -13,7 +13,7 @@ from .canvas_manager import clear_figure
 # Time window of the seismograms: end time of the display (s), chosen in the
 # tool bar row among these presets. None: whole traces.
 TIME_WINDOW_CHOICES = tuple(round(0.2*k, 1) for k in range(1, 11))
-DEFAULT_TIME_WINDOW = None
+DEFAULT_TIME_WINDOW = 0.8
 
 
 class ZoomMixin:

@@ -3,12 +3,13 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyrefra"
+name = "seismanta"
 dynamic = ["version"]
 requires-python = ">=3.09"
 
-description = "Data treatment for refraction seismic data"
-authors = [{ name = "Hermann ZEYEN", email = "hermann.zeyen@universite-paris-saclay.fr" }]
+description = "SeisManta: refraction seismic data treatment, interpretation and tomography (based on PyRefra by H. Zeyen)"
+authors = [{ name = "Hermann ZEYEN", email = "hermann.zeyen@universite-paris-saclay.fr" },
+           { name = "Pierre BOTTELIN" }]
 
 dependencies = [
 	"pygimli",
@@ -41,10 +42,10 @@ classifiers = [
 ]
 
 [project.scripts]
-pyrefra = "pyrefra.__main__:execute_script"
+seismanta = "pyrefra.__main__:execute_script"
 
 [project.urls]
-Repository = "https://github.com/HZeyen/PyRefra"
+"Original PyRefra" = "https://github.com/HZeyen/PyRefra"
 
 [project.optional-dependencies]
 gui = ["PyQt5"]
