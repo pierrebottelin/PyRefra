@@ -121,6 +121,9 @@ class Main(QtWidgets.QWidget):
 
         """
         super(Main, self).__init__()
+# Institution logos at the bottom right of every window
+        from .splash import install_logo_corners
+        install_logo_corners()
 
         self.function = "main"
         self.top = top

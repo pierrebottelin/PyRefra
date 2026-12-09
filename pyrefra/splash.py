@@ -268,3 +268,112 @@ def close_splash(handle):
         time.sleep(0.02)
     splash.close()
     QtWidgets.QApplication.processEvents()
+
+
+# Logos at the bottom right of every PyRefra window (as in geoelec-ert and
+# geoelec-ves): institutions of the authors
+CORNER_LOGOS = (("logo_saclay.png", "Université Paris-Saclay"),
+                ("logo_ginp.png", "Grenoble INP - UGA (Polytech Grenoble)"),
+                ("logo_isterre.png",
+                 "ISTerre - Institut des Sciences de la Terre"))
+CORNER_HEIGHT = 22
+# Top-level widgets that are dialogs, not windows (no logos)
+NO_LOGO_CLASSES = ("Dialog", "QProgressBar", "QSplashScreen")
+
+
+def show_about(parent=None):
+    """Start screen (authors, logos, references) until clicked."""
+    screen = QtWidgets.QApplication.primaryScreen()
+    dpr = screen.devicePixelRatio() if screen is not None else 1.0
+    splash = QtWidgets.QSplashScreen(render_splash(dpr),
+                                     QtCore.Qt.WindowStaysOnTopHint)
+    splash.show()
+    return splash
+
+
+def logo_bar(height=CORNER_HEIGHT, dpr=1.0):
+    """Row of the institution logos; a click shows the start screen."""
+    w = QtWidgets.QWidget()
+    w.setObjectName("pyrefra_logo_bar")
+    lay = QtWidgets.QHBoxLayout(w)
+    lay.setContentsMargins(4, 0, 6, 0)
+    lay.setSpacing(8)
+    for name, tip in CORNER_LOGOS:
+        pm = _logo(name, height, dpr)
+        if pm.isNull():
+            continue
+        b = QtWidgets.QToolButton()
+        b.setAutoRaise(True)
+        b.setIcon(QtGui.QIcon(pm))
+        b.setIconSize(QtCore.QSize(int(round(pm.width()/dpr)), height))
+        b.setToolTip(tip + "  (click: about PyRefra)")
+        b.setStyleSheet("QToolButton { border: none; padding: 0; }")
+        b.setCursor(QtCore.Qt.PointingHandCursor)
+        # keep a reference: a splash screen without one is closed at once
+        b.clicked.connect(lambda _=False, w=w: setattr(w, "about",
+                                                       show_about()))
+        lay.addWidget(b)
+    return w
+
+
+def add_logos(window):
+    """
+    Logos at the bottom right of a window: in the status bar of a
+    QMainWindow, else in a row added below the content of the window.
+    Returns False if the window cannot take them (no layout).
+    """
+    if window.findChild(QtWidgets.QWidget, "pyrefra_logo_bar") is not None:
+        return True
+    dpr = window.devicePixelRatioF()
+    if isinstance(window, QtWidgets.QMainWindow):
+        window.statusBar().addPermanentWidget(logo_bar(dpr=dpr))
+        return True
+    # Qt's layout(): some windows hide it with an attribute "layout"
+    lay = QtWidgets.QWidget.layout(window)
+    if lay is None:
+        return False
+    bar = logo_bar(dpr=dpr)
+    if isinstance(lay, QtWidgets.QVBoxLayout):
+        lay.addWidget(bar, 0, QtCore.Qt.AlignRight)
+    elif isinstance(lay, QtWidgets.QGridLayout):
+        lay.addWidget(bar, lay.rowCount(), 0, 1, max(lay.columnCount(), 1),
+                      QtCore.Qt.AlignRight)
+    else:
+        # other layout (e.g. horizontal): the content moves into a widget,
+        # with the logos below it
+        content = QtWidgets.QWidget()
+        content.setLayout(lay)          # takes the layout and its widgets
+        outer = QtWidgets.QVBoxLayout(window)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        outer.addWidget(content, 1)
+        outer.addWidget(bar, 0, QtCore.Qt.AlignRight)
+    return True
+
+
+class _LogoInstaller(QtCore.QObject):
+    """Adds the logos to every window when it is shown for the first time."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QtCore.QEvent.Show and \
+                isinstance(obj, QtWidgets.QWidget) and obj.isWindow() and \
+                not obj.property("pyrefra_logos_done"):
+            obj.setProperty("pyrefra_logos_done", True)
+            if obj.windowType() in (QtCore.Qt.Window, QtCore.Qt.Widget) and \
+                    not isinstance(obj, (QtWidgets.QDialog,
+                                         QtWidgets.QMenu)) and \
+                    type(obj).__name__ not in NO_LOGO_CLASSES:
+                try:
+                    add_logos(obj)
+                except Exception as err:   # never break a window for logos
+                    print(f"logos not added to {type(obj).__name__}: {err}")
+        return False
+
+
+def install_logo_corners(app=None):
+    """Install (once) the logos at the bottom right of all windows."""
+    app = app or QtWidgets.QApplication.instance()
+    if app is None or getattr(app, "_pyrefra_logos", None) is not None:
+        return
+    app._pyrefra_logos = _LogoInstaller(app)
+    app.installEventFilter(app._pyrefra_logos)
