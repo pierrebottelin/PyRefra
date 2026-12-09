@@ -77,6 +77,7 @@ from .plotting.refraPlot import Window
 from .plotting.render import TRACE_STYLE
 from .levels import level_item, level_submenu
 from .plotting.quit_dialog import QuitDialog, save_options, save_selected
+from .version import APP_NAME
 
 # # The next two lines may have to be modified:
 # #  SYS_PATH is the folder where all python program files are located
@@ -106,8 +107,8 @@ EXIT_GRACE_MS = 3000
 
 def hard_exit(code=0):
     """End the process now (output flushed): last resort after quitting."""
-    print("PyRefra: forced end of the process (an action was still waiting "
-          "for the mouse)")
+    print(f"{APP_NAME}: forced end of the process (an action was still "
+          "waiting for the mouse)")
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.flush()
@@ -664,7 +665,7 @@ class Main(QtWidgets.QWidget):
             errors = save_selected(self, dlg.selected())
             if errors:
                 again = QtWidgets.QMessageBox.warning(
-                    self.window, "Quit PyRefra",
+                    self.window, f"Quit {APP_NAME}",
                     "Some files could not be saved:\n\n" + "\n".join(errors)
                     + "\n\nQuit anyway?",
                     QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,

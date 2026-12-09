@@ -19,6 +19,8 @@ from pathlib import Path
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 
+from .version import APP_NAME
+
 RESOURCES = Path(__file__).resolve().parent / "resources"
 
 AUTHORS = [
@@ -80,7 +82,10 @@ def _logo(name, height, dpr):
 
 
 APP_SHORT = "SR"            # seismic refraction
-APP_ID = "geoseisrefra.pyrefra"
+APP_ID = f"geoseisrefra.{APP_NAME.lower()}"
+# Optional images of a derived program (resources/<name>_icon.png,
+# <name>_logo.png); without them, the drawn "SR" icon and the PyRefra logo
+APP_ICON_FILE = RESOURCES / f"{APP_NAME.lower()}_icon.png"
 
 
 def icon_pixmap(size=256):
@@ -89,7 +94,13 @@ def icon_pixmap(size=256):
     accent colour, travel time picks of a shot in the middle of a spread
     (a 'V' of coloured dots, as on a travel time plot) and the short name.
     Same style as the icons of the geoelec applications (ERT, VES).
+    A derived program with its own icon image (APP_ICON_FILE) uses it.
     """
+    if APP_ICON_FILE.exists():
+        pm = QtGui.QPixmap(str(APP_ICON_FILE))
+        if not pm.isNull():
+            return pm.scaled(size, size, QtCore.Qt.KeepAspectRatio,
+                             QtCore.Qt.SmoothTransformation)
     s = size/256.
     img = QtGui.QImage(size, size, QtGui.QImage.Format_ARGB32)
     img.fill(QtCore.Qt.transparent)
@@ -178,11 +189,19 @@ def render_splash(dpr=1.0):
     p.drawPixmap(QtCore.QPointF(32, 30), icon)
     app_logo = _logo("pyrefra_logo.png", 56, dpr)
     if not app_logo.isNull():
-        p.drawPixmap(QtCore.QPointF(W-32-app_logo.width()/dpr, 30), app_logo)
+        xl = W-32-app_logo.width()/dpr
+        p.drawPixmap(QtCore.QPointF(xl, 30 if APP_NAME == "PyRefra" else 22),
+                     app_logo)
+        if APP_NAME != "PyRefra":
+# A derived program: the PyRefra logo is the credit to the original program
+            p.setFont(_font(8))
+            p.setPen(QtGui.QColor(MUTED))
+            p.drawText(QtCore.QRectF(xl-60, 80, app_logo.width()/dpr+92, 16),
+                       QtCore.Qt.AlignCenter, "based on PyRefra")
     tx = 32+64+22
     p.setPen(QtGui.QColor(INK))
     p.setFont(_font(26, True))
-    p.drawText(QtCore.QRectF(tx, 26, W-tx-20, 40), left, "PyRefra")
+    p.drawText(QtCore.QRectF(tx, 26, W-tx-20, 40), left, APP_NAME)
     p.setFont(_font(10))
     p.setPen(QtGui.QColor(MUTED))
     p.drawText(QtCore.QRectF(tx, 64, W-tx-20, 20), left,
@@ -216,7 +235,7 @@ def render_splash(dpr=1.0):
     p.drawPixmap(QtCore.QPointF(36, y+88), gim)
     x_gim = 36+gim.width()/dpr+20
     for k, (head, text) in enumerate([
-            ("When using PyRefra, please cite:", PYREFRA_CITATION),
+            (f"When using {APP_NAME}, please cite:", PYREFRA_CITATION),
             ("Tomography: pyGIMLi (www.pygimli.org). Please cite:",
              PYGIMLI_CITATION)]):
         x0 = x_gim if k else 36
@@ -306,7 +325,7 @@ def logo_bar(height=CORNER_HEIGHT, dpr=1.0):
         b.setAutoRaise(True)
         b.setIcon(QtGui.QIcon(pm))
         b.setIconSize(QtCore.QSize(int(round(pm.width()/dpr)), height))
-        b.setToolTip(tip + "  (click: about PyRefra)")
+        b.setToolTip(tip + f"  (click: about {APP_NAME})")
         b.setStyleSheet("QToolButton { border: none; padding: 0; }")
         b.setCursor(QtCore.Qt.PointingHandCursor)
         # keep a reference: a splash screen without one is closed at once
