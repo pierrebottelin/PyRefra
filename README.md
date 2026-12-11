@@ -1,6 +1,6 @@
 # SeisManta
 
-<img src="./SeisManta_Logo.png" alt="SeisManta" width="260"/>
+<img src="./SeisManta_Logo.jpeg" alt="SeisManta" width="260"/>
 
 SeisManta: treatment, interpretation (intercept times, plus-minus) and tomography of multishot refraction seismic data, for teaching and field work. Working under Linux and Windows OS.
 
