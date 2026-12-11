@@ -454,7 +454,7 @@ class Utilities:
         if not win.choose_shots():
             return
         self.w_intercept = win
-        win.show()
+        win.showMaximized()
 
     def plusMinus(self):
         """
@@ -475,7 +475,7 @@ class Utilities:
         if not win.choose_pair():
             return
         self.w_plus_minus = win
-        win.show()
+        win.showMaximized()
 
     def tauP(self):
         """
